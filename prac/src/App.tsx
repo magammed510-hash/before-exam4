@@ -1,39 +1,30 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { z } from "zod";
 
-import Todos from "./Todos";
-import Login from "./Login";
-import Auth from "./Auth";
-import ProductDetail from "./ProductDetail";
+export const loginSchema = z.object({
+  email: z.string().email("Email нодуруст аст"),
+  password: z.string().min(4, "Парол бояд камаш 4 ҳарф бошад"),
+});
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: (
-      <Auth>
-        <Todos />
-      </Auth>
-    ),
-  },
-  {
-    path: "/products/:id",
-    element: (
-      <Auth>
-        <ProductDetail />
-      </Auth>
-    ),
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "*",
-    element: <h1>NOT FOUND</h1>,
-  },
-]);
+export const userSchema = z.object({
+  name: z.string().min(3, "Name бояд камаш 3 ҳарф бошад"),
+  email: z.string().email("Email нодуруст аст"),
+  role: z.enum(["admin", "user"]),
+  city: z.string().min(2, "City бояд камаш 2 ҳарф бошад"),
+  password: z.string().optional(),
+});
 
-function App() {
-  return <RouterProvider router={router} />;
-}
+export type LoginForm = z.infer<typeof loginSchema>;
+export type UserForm = z.infer<typeof userSchema>;
 
-export default App;
+export type Product = {
+  id: number | string;
+  name: string;
+};
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  city: string;
+};

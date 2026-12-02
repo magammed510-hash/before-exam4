@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { api } from "./api";
-import ProductDialog from "./ProductDialog";
 import type { Product } from "./schema";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const Todos = () => {
   const [data, setData] = useState<Product[]>([]);
   const [dataTotalPages, setDataTotalPages] = useState<number>(5);
   const [dataLimit, setDataLimit] = useState<number>(5);
   const [dataPage, setDataPage] = useState<number>(1);
-
-  const [open, setOpen] = useState(false);
-  const [editId, setEditId] = useState<number | string | null>(null);
 
   async function GetProducts() {
     try {
@@ -31,46 +26,13 @@ const Todos = () => {
     }
   }
 
-  async function delProduct(id: number | string) {
-    if (!window.confirm("Нест карда шавад?")) return;
-    try {
-      await api.delete(`/products/${id}`);
-      GetProducts();
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  function openAdd() {
-    setEditId(null);
-    setOpen(true);
-  }
-
-  function openEdit(id: number | string) {
-    setEditId(id);
-    setOpen(true);
-  }
-
-  function logout() {
-    localStorage.removeItem("token");
-    window.location.href = "/login";
-  }
-
   useEffect(() => {
     GetProducts();
   }, [dataPage, dataLimit]);
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-semibold">Products</h1>
-        <div className="flex gap-3">
-          <Button onClick={openAdd}>+ Add Product</Button>
-          <Button variant="destructive" onClick={logout}>
-            Баромад
-          </Button>
-        </div>
-      </div>
+      <h1 className="mb-6 text-3xl font-semibold">Products</h1>
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
         {data.map((e) => (
@@ -81,26 +43,7 @@ const Todos = () => {
             <span className="inline-block rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">
               Id: {e.id}
             </span>
-            <h2 className="mb-4 mt-3 text-lg font-semibold">{e.name}</h2>
-
-            <div className="flex flex-wrap gap-2">
-              <Link
-                to={`/products/${e.id}`}
-                className={buttonVariants({ variant: "secondary", size: "sm" })}
-              >
-                View
-              </Link>
-              <Button size="sm" variant="outline" onClick={() => openEdit(e.id)}>
-                Edit
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => delProduct(e.id)}
-              >
-                Delete
-              </Button>
-            </div>
+            <h2 className="mt-3 text-lg font-semibold">{e.name}</h2>
           </div>
         ))}
       </div>
@@ -139,13 +82,6 @@ const Todos = () => {
             ))}
         </div>
       </div>
-
-      <ProductDialog
-        open={open}
-        onOpenChange={setOpen}
-        editId={editId}
-        onSaved={GetProducts}
-      />
     </div>
   );
 };
