@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "./api";
 import type { Product } from "./schema";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -28,9 +28,12 @@ const ProductDetail = () => {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-10">
-      <Button asChild variant="outline" className="mb-6">
-        <Link to="/">← Бозгашт</Link>
-      </Button>
+      <Link
+        to="/"
+        className={buttonVariants({ variant: "outline" }) + " mb-6"}
+      >
+        ← Бозгашт
+      </Link>
 
       {loading && <p>Loading...</p>}
       {error && <p className="text-destructive">{error}</p>}
